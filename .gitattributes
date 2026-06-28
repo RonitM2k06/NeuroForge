@@ -1,0 +1,7 @@
+* text=auto eol=lf
+
+*.java text eol=lf
+*.kts text eol=lf
+*.md text eol=lf
+*.sh text eol=lf executable
+*.bat text eol=crlf

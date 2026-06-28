@@ -1,0 +1,89 @@
+RANK: 1
+ORIGINAL ID: 3
+DIFFICULTY: Research Grade
+CATEGORY: Research / AI Infrastructure / Scientific Computing
+TAGLINE: A JVM-native automatic differentiation engine and neural computation graph compiler that lowers to native SIMD via Project Panama.
+
+======================================================================
+## Project 3 — NeuroForge
+
+**Tagline:** A JVM-native automatic differentiation engine and neural computation graph compiler that lowers to native SIMD via Project Panama.
+
+**Category:** Research / AI Infrastructure / Scientific Computing
+
+### Problem Statement
+PyTorch and JAX run on Python runtimes. Java has no production-grade autograd engine. NeuroForge builds a first-class automatic differentiation system with a computation graph IR, operator fusion, and SIMD-accelerated kernels via Panama's Foreign Function Interface — making Java a serious language for ML research infrastructure.
+
+### Detailed Description
+The ML infrastructure world is Python-centric, but production systems at companies like Jane Street, Bloomberg, and high-frequency shops increasingly need low-latency ML inference in Java/JVM environments. The gap is autograd: no JVM-native library offers tape-based reverse-mode automatic differentiation with operator fusion.
+
+NeuroForge defines a `Tensor` abstraction backed by off-heap `MemorySegment` arrays. Computation is recorded on a dynamic tape (eager mode) or compiled into a static graph (graph mode). The gradient computation engine traverses the graph in reverse topological order, accumulating gradients using the chain rule — fully implemented in Java.
+
+The key research contribution is a JIT-style operator fusion pass: when it detects patterns like `add(mul(a, b), c)` (a linear combination), it emits a fused kernel call using Panama's FFI to hand-coded SIMD intrinsics (AVX-512 for x86, NEON for ARM). This makes forward passes on dense layers competitive with NumPy.
+
+A model serialization format (inspired by ONNX) allows loading pre-trained PyTorch models as computation graphs and running inference with gradients. This makes NeuroForge useful for online learning scenarios where models are continuously updated at inference time.
+
+This is not just an academic exercise — it directly demonstrates deep JVM internals, compiler construction, numerical computing, and ML infrastructure knowledge simultaneously.
+
+### Core Features
+- Tape-based reverse-mode automatic differentiation
+- Static computation graph with operator fusion
+- SIMD kernels via Project Panama FFI
+- Off-heap Tensor backed by MemorySegment
+- ONNX-compatible model import/export
+- Gradient checkpointing for memory efficiency
+- JMH benchmarks comparing to DJL/ND4J
+
+### Technical Challenges
+- Correct gradient computation for all differentiable ops
+- Panama FFI binding generation for SIMD kernels
+- Memory lifecycle management across off-heap segments
+- Operator fusion pattern matching on graph IR
+- Thread-safe tape recording under concurrent execution
+
+### Suggested Tech Stack
+- Java 21+, Project Panama (FFI + MemorySegment)
+- ASM (for potential JIT emission)
+- C (hand-written SIMD kernel library, called via Panama)
+- JMH (benchmarking)
+- ONNX proto parsing (protobuf-java)
+
+### Recommended Architecture
+```
+[Tensor API] → user-facing differentiable operations
+[Tape / Graph IR] → records ops, builds DAG
+[Optimizer] → operator fusion, dead-code elimination
+[Backend Dispatcher] → Java fallback or Panama SIMD kernels
+[Gradient Engine] → reverse topological traversal
+[Serialization] → ONNX import/export
+```
+
+### Java Concepts Demonstrated
+- Project Panama (MemorySegment, MethodHandle FFI)
+- Off-heap memory management
+- DAG construction and traversal
+- Type-safe generics for Tensor<Float>
+- Annotation processing for op registration
+- JMH micro-benchmarking
+
+**Difficulty:** Research Grade  
+**Resume Value:** ★★★★★  
+**GitHub Portfolio Value:** ★★★★★  
+**Research Potential:** Very High  
+**Startup Potential:** ★★★★★  
+**Open Source Potential:** ★★★★★  
+**Learning Value:** ★★★★★
+
+### Company Alignment
+| Company | Score | Reason |
+|---|---|---|
+| Anthropic | 10 | AI infrastructure is their core |
+| OpenAI | 10 | Same |
+| Google DeepMind | 10 | Research ML infra |
+| NVIDIA | 9 | JVM GPU compute pathway |
+| Jane Street | 10 | OCaml-familiar engineers would appreciate the JVM autograd approach |
+| Two Sigma | 9 | ML infra in Java/JVM |
+| Databricks | 9 | JVM ML ecosystem |
+
+---
+======================================================================

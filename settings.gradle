@@ -1,0 +1,15 @@
+plugins {
+    id 'org.gradle.toolchains.foojay-resolver-convention' version '0.8.0'
+}
+
+rootProject.name = 'neuroforge'
+
+include 'neuroforge-core',
+    'neuroforge-runtime',
+    'neuroforge-autograd',
+    'neuroforge-compiler',
+    'neuroforge-kernels',
+    'neuroforge-onnx',
+    'neuroforge-training',
+    'neuroforge-benchmarks',
+    'neuroforge-examples'
